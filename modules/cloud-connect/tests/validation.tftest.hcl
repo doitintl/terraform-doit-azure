@@ -13,7 +13,7 @@ override_module {
   target = module.requirements
   outputs = {
     requirements = {
-      policy_version = "2026-12-01"
+      policy_version = "2026-12-18"
       identity = {
         application_id   = "00000000-0000-4000-8000-000000000001"
         customer_binding = "doit-cloud-connect:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"

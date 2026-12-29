@@ -59,7 +59,7 @@ variable "cloud_connect" {
     doit_application_id         = optional(string)
     customer_binding            = optional(string)
     features                    = optional(set(string), ["advisor"])
-    policy_version              = optional(string, "2026-12-01")
+    policy_version              = optional(string, "2026-12-18")
     create_service_principal    = optional(bool, true)
     service_principal_object_id = optional(string)
     register_with_doit          = optional(bool, true)
