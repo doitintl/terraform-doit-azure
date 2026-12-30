@@ -64,8 +64,8 @@ run "default_resolves_requirements_creates_sp_role_and_registers_with_doit" {
   command = apply
 
   assert {
-    condition     = output.tenant_id == "11111111-1111-4111-8111-111111111111" && var.policy_version == "2026-12-18" && output.policy_version == var.policy_version
-    error_message = "Expected tenant_id from azurerm_client_config and default pinned policy_version."
+    condition     = output.tenant_id == "11111111-1111-4111-8111-111111111111" && var.policy_version == null && output.policy_version == "2026-12-18"
+    error_message = "Expected tenant_id from azurerm_client_config and the API snapshot when policy_version is omitted."
   }
 
   assert {

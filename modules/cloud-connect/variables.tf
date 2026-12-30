@@ -65,9 +65,9 @@ variable "features" {
 }
 
 variable "policy_version" {
-  description = "Immutable DoiT Cloud Connect policy snapshot version (YYYY-MM-DD) used to keep resolved Azure built-in roles stable across runs. Set to null to track the latest published snapshot."
+  description = "Omit or set to null to use the latest Azure role snapshot on each plan. Set a supported date (YYYY-MM-DD) to pin a snapshot."
   type        = string
-  default     = "2026-12-18"
+  default     = null
 
   validation {
     condition     = var.policy_version == null ? true : can(regex("^\\d{4}-\\d{2}-\\d{2}$", var.policy_version))
