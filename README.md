@@ -26,6 +26,10 @@ module "azure_billing_export" {
 
 ### Cloud Connect management group
 
+By default, each plan reads the latest Cloud Connect roles, even when the module version stays the same. On upgrade and on later runs, review any management-group role assignments Terraform will add or remove before applying.
+
+To pin a supported snapshot, set `policy_version = "2026-12-18"` inside the root module’s `cloud_connect` object or directly in the standalone module below. Omit the field or set it to `null` to follow the latest snapshot.
+
 See [`modules/cloud-connect/README.md`](modules/cloud-connect/README.md) for required management-group RBAC and Microsoft Entra permissions, policy snapshot pinning, service principal reuse modes, and destroy safety.
 
 ```hcl
@@ -61,7 +65,7 @@ module "azure_cloud_connect" {
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
 | billing_export | Configuration for the Azure billing data export submodule. Set to null to skip billing export provisioning. | ```object({ location = string doit_customer_id = optional(string) storage_account_name = optional(string) subscription_id = optional(string) create_resource_group = optional(bool, true) resource_group_name = optional(string) create_storage_account = optional(bool, true) storage_account_replication_type = optional(string, "LRS") container_name = optional(string) directory_prefix = optional(string) blob_retention_days = optional(number) manage_lighthouse_delegation = optional(bool, true) lighthouse_managing_tenant_id = optional(string) lighthouse_offer_name = optional(string) lighthouse_principal_id = optional(string) export_scope = optional(string) actual_cost_export_name = optional(string, "DoiT-BillingDataExport") actual_cost_dataset_version = optional(string, "2021-10-01") enable_focus_cost_export = optional(bool, false) focus_cost_export_name = optional(string, "DoiT-FocusCostExport") focus_cost_dataset_version = optional(string, "1.0") export_recurrence_start_date = optional(string, "2025-01-01T00:00:00Z") export_recurrence_end_date = optional(string, "2050-12-31T00:00:00Z") trigger_initial_run = optional(bool, true) register_with_doit = optional(bool, true) tags = optional(map(string), {}) })``` | `null` | no |
-| cloud_connect | Configuration for the Azure Cloud Connect management-group submodule. Set to null to skip Cloud Connect RBAC provisioning. | ```object({ management_group_id = string tenant_id = optional(string) doit_application_id = optional(string) customer_binding = optional(string) features = optional(set(string), ["advisor"]) policy_version = optional(string, "2026-12-01") create_service_principal = optional(bool, true) service_principal_object_id = optional(string) register_with_doit = optional(bool, true) })``` | `null` | no |
+| cloud_connect | Configuration for the Azure Cloud Connect management-group submodule. Set to null to skip Cloud Connect RBAC provisioning. Omit policy_version or set it to null for the latest roles, or pin a supported date (YYYY-MM-DD). | ```object({ management_group_id = string tenant_id = optional(string) doit_application_id = optional(string) customer_binding = optional(string) features = optional(set(string), ["advisor"]) policy_version = optional(string) create_service_principal = optional(bool, true) service_principal_object_id = optional(string) register_with_doit = optional(bool, true) })``` | `null` | no |
 
 ## Outputs
 

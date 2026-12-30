@@ -52,14 +52,14 @@ variable "billing_export" {
 }
 
 variable "cloud_connect" {
-  description = "Configuration for the Azure Cloud Connect management-group submodule. Set to null to skip Cloud Connect RBAC provisioning."
+  description = "Configuration for the Azure Cloud Connect management-group submodule. Set to null to skip Cloud Connect RBAC provisioning. Omit policy_version or set it to null for the latest roles, or pin a supported date (YYYY-MM-DD)."
   type = object({
     management_group_id         = string
     tenant_id                   = optional(string)
     doit_application_id         = optional(string)
     customer_binding            = optional(string)
     features                    = optional(set(string), ["advisor"])
-    policy_version              = optional(string, "2026-12-01")
+    policy_version              = optional(string)
     create_service_principal    = optional(bool, true)
     service_principal_object_id = optional(string)
     register_with_doit          = optional(bool, true)

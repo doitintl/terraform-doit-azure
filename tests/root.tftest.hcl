@@ -92,26 +92,18 @@ override_module {
   }
 }
 
-override_module {
-  target = module.cloud_connect[0].module.requirements
-  outputs = {
-    requirements = {
-      policy_version = "2026-12-01"
+mock_provider "doit" {
+  # Mock the data source so a configured date takes precedence over the API default.
+  mock_data "doit_cloudconnect_v2_azure_requirements" {
+    defaults = {
+      policy_version = "2026-12-18"
       identity = {
         application_id   = "00000000-0000-4000-8000-000000000001"
         customer_binding = "doit-cloud-connect:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
       }
-      roles = [
-        {
-          name               = "Reader"
-          role_definition_id = "acdd72a7-3385-48ef-bd42-f606fba81ae7"
-        },
-      ]
     }
   }
-}
 
-mock_provider "doit" {
   mock_resource "doit_billing_v2_azure_subscription" {
     defaults = {
       id                     = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
@@ -161,6 +153,8 @@ run "provisions_and_registers_both_submodules_from_requirements" {
       output.billing_export.storage_account_name == "examplecustomer" &&
       output.billing_export.container_name == "exportcontainer" &&
       output.billing_export.doit_billing_connection_id == "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" &&
+      var.cloud_connect.policy_version == null &&
+      output.cloud_connect.policy_version == "2026-12-18" &&
       output.cloud_connect != null &&
       output.cloud_connect.tenant_id == "11111111-1111-4111-8111-111111111111" &&
       output.cloud_connect.service_principal_object_id == "44444444-4444-4444-8444-444444444444" &&
@@ -168,6 +162,38 @@ run "provisions_and_registers_both_submodules_from_requirements" {
       output.cloud_connect.doit_connection_id == "microsoft-azure-11111111-1111-4111-8111-111111111111"
     )
     error_message = "Expected root module to wire both submodules, resolve requirements from DoiT, and register both connections."
+  }
+}
+
+run "cloud_connect_null_version_uses_latest" {
+  command = plan
+
+  variables {
+    cloud_connect = {
+      management_group_id = "mg-finops"
+      policy_version      = null
+    }
+  }
+
+  assert {
+    condition     = var.cloud_connect.policy_version == null && output.cloud_connect.policy_version == "2026-12-18"
+    error_message = "A null version must leave snapshot selection to the API."
+  }
+}
+
+run "cloud_connect_preserves_explicit_version" {
+  command = plan
+
+  variables {
+    cloud_connect = {
+      management_group_id = "mg-finops"
+      policy_version      = "2026-12-01"
+    }
+  }
+
+  assert {
+    condition     = output.cloud_connect.policy_version == "2026-12-01"
+    error_message = "The root module must preserve an explicit snapshot date."
   }
 }
 

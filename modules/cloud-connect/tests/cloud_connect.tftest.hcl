@@ -28,7 +28,7 @@ override_module {
   target = module.requirements
   outputs = {
     requirements = {
-      policy_version = "2026-12-01"
+      policy_version = "2026-12-18"
       identity = {
         application_id   = "00000000-0000-4000-8000-000000000001"
         customer_binding = "doit-cloud-connect:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
@@ -64,8 +64,8 @@ run "default_resolves_requirements_creates_sp_role_and_registers_with_doit" {
   command = apply
 
   assert {
-    condition     = output.tenant_id == "11111111-1111-4111-8111-111111111111" && output.policy_version == "2026-12-01"
-    error_message = "Expected tenant_id from azurerm_client_config and default pinned policy_version."
+    condition     = output.tenant_id == "11111111-1111-4111-8111-111111111111" && var.policy_version == null && output.policy_version == "2026-12-18"
+    error_message = "Expected tenant_id from azurerm_client_config and the API snapshot when policy_version is omitted."
   }
 
   assert {
@@ -106,7 +106,7 @@ run "assigns_all_roles_returned_by_requirements_api" {
     target = module.requirements
     outputs = {
       requirements = {
-        policy_version = "2026-12-01"
+        policy_version = "2026-12-18"
         identity = {
           application_id   = "00000000-0000-4000-8000-000000000001"
           customer_binding = "doit-cloud-connect:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
